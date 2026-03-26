@@ -1,0 +1,476 @@
+.employees-container {
+  padding: 20px;
+  margin-left: 250px;
+  margin-right: 100px;
+  margin-top: 100px;
+  width: 1200px;
+}
+
+/* --------------------------------------------- */
+/* FILTERS CARD - refined depth & animation      */
+/* --------------------------------------------- */
+.filters-card {
+  background: linear-gradient(145deg, #dae2f0 0%, #e7edf7 100%);
+  padding: 20px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 20px rgba(0, 20, 40, 0.08);
+  transition: box-shadow 0.2s ease;
+}
+
+.filters-card:hover {
+  box-shadow: 0 12px 28px rgba(0, 20, 60, 0.12);
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.filter-column {
+  width: 100%;
+}
+
+.filter-group,
+.btn-add-employee {
+  width: 100%;
+}
+
+/* ----- ADD EMPLOYEE BUTTON (professional & animated) ----- */
+.btn-add-employee {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  white-space: nowrap;
+  background-color: #317AC1;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  box-shadow: 0 4px 8px rgba(49, 122, 193, 0.2);
+}
+
+.btn-add-employee i {
+  transition: transform 0.2s ease;
+}
+
+.btn-add-employee:hover {
+  background-color: #2567a8;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 14px rgba(37, 103, 168, 0.25);
+}
+
+.btn-add-employee:hover i {
+  transform: rotate(90deg);
+}
+
+.btn-add-employee:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* ----- SEARCH & FILTERS (smooth focus) ----- */
+.search-input, .filter-select {
+  width: 300px;
+  padding: 10px;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.842);
+  border-radius: 10px;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.search-input:focus, .filter-select:focus {
+  outline: none;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(49, 122, 193, 0.25), inset 0 1px 3px rgba(0,0,0,0.1);
+}
+
+/* reset button (kept) */
+.btn-reset {
+  padding: 8px 16px;
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* --------------------------------------------- */
+/* RESULTS INFO & TABLE                           */
+/* --------------------------------------------- */
+.results-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  color: #2c3e50;
+  font-weight: 400;
+  animation: fadeSlideIn 0.3s ease;
+}
+
+.items-per-page select {
+  margin-left: 10px;
+  padding: 5px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 20px;
+  background-color: white;
+  cursor: pointer;
+  transition: border 0.2s;
+}
+
+.items-per-page select:hover {
+  border-color: #317AC1;
+}
+
+/* ----- TABLE (elevated) ----- */
+.table-wrapper {
+  overflow-x: auto;
+  margin-bottom: 20px;
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+  background: white;
+}
+
+.employees-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+  border-radius: 16px;
+}
+
+.employees-table th {
+  background-color: #1e2a3a; /* slightly deeper than #343a40 */
+  color: white;
+  padding: 14px 12px;
+  text-align: left;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.employees-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #e9edf2;
+  transition: background-color 0.15s;
+}
+
+.employees-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.employees-table tbody tr:hover {
+  background-color: #f2f6fc;
+}
+
+/* Badges (kept, refined) */
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 500;
+  color: white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.badge-success { background-color: #28a745; }
+.badge-warning { background-color: #ffc107; color: #212529; }
+.badge-danger { background-color: #dc3545; }
+.badge-info { background-color: #17a2b8; }
+.badge-secondary { background-color: #6c757d; }
+
+.action-buttons {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.action-buttons i {
+  transition: all 0.15s ease;
+  opacity: 0.7;
+}
+
+.action-buttons i:hover {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+.fa-edit {
+  color: #317AC1;
+}
+
+.fa-trash-alt {
+  color: #dc3545;
+}
+
+.no-results {
+  text-align: center;
+  padding: 40px;
+  color: #6c757d;
+  font-style: italic;
+}
+
+/* --------------------------------------------- */
+/* PAGINATION (clean & animated)                 */
+/* --------------------------------------------- */
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.pagination-info {
+  color: #2c3e50;
+}
+
+.pagination-controls {
+  display: flex;
+  gap: 5px;
+}
+
+.pagination-btn {
+  padding: 8px 12px;
+  border: 1px solid #dee2e6;
+  background-color: white;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.15s ease;
+  min-width: 38px;
+}
+
+.pagination-btn:hover:not(:disabled) {
+  background-color: #e9ecef;
+  border-color: #317AC1;
+}
+
+.pagination-btn.active {
+  background-color: #317AC1;
+  color: white;
+  border-color: #317AC1;
+  font-weight: 500;
+}
+
+.pagination-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------- */
+/* MODAL (modern glass, animations already good) */
+/* --------------------------------------------- */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeOverlay 0.25s ease;
+}
+
+.modal-content {
+  background: #ffffff;
+  width: 650px;
+  max-width: 95%;
+  border-radius: 20px;
+  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+  animation: modalSlide 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #317AC1;
+  padding: 18px 25px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: white;
+}
+
+/* Close button */
+.close-btn {
+  background: rgba(255,255,255,0.15);
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: white;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.2s;
+}
+
+.close-btn:hover {
+  background-color: #ef4444;
+  color: white;
+  transform: rotate(90deg);
+}
+
+/* Body */
+.modal-body {
+  padding: 25px;
+}
+
+/* Grid formulaire */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #317AC1;
+  font-style: italic;
+}
+
+.form-group input,
+.form-group select {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s ease;
+  background-color: white;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #317AC1;
+  box-shadow: 0 0 0 3px rgba(49, 122, 193, 0.2);
+}
+
+/* Footer */
+.modal-footer {
+  padding: 18px 25px;
+  border-top: 1px solid #eee;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* Cancel button */
+.btn-cancel {
+  background: #f1f5f9;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: 0.2s;
+}
+
+.btn-cancel:hover {
+  background: #e2e8f0;
+}
+
+/* Save button (general) */
+.btn-save {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.btn-save:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.btn-save:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Edit modal special header */
+.modal-header[style*="background-color: #44A194"] {
+  background-color: #44A194 !important;
+}
+
+/* Input highlight for edit */
+input[style*="background-color: rgba(255, 255, 0, 0.082)"] {
+  background-color: #fef9e7 !important;
+  border-left: 3px solid #f4b942;
+}
+
+/* --------------------------------------------- */
+/* ANIMATIONS (kept & refined)                   */
+/* --------------------------------------------- */
+@keyframes modalSlide {
+  from {
+    transform: translateY(-30px) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOverlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Row appearance (subtle) */
+.employees-table tbody tr {
+  animation: fadeSlideIn 0.25s ease;
+}
+
+/* Chrome, Edge, Safari spinner removal */
+.no-spinner::-webkit-outer-spin-button,
+.no-spinner::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.no-spinner {
+  -moz-appearance: textfield;
+}

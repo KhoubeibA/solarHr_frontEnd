@@ -1,10 +1,13 @@
 {
   "name": "solar-hr",
   "version": "0.0.0",
+  "main": "electron/main.js",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "electron": "npm run build && electron .",
+    "electron-dev": "concurrently \"ng serve\" \"wait-on http://localhost:4200 && electron .\"",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:solarHr": "node dist/solarHr/server/server.mjs"
@@ -33,7 +36,10 @@
     "@angular/router": "^21.0.0",
     "@angular/ssr": "^21.0.4",
     "express": "^5.1.0",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
     "rxjs": "~7.8.0",
+    "sweetalert2": "^11.26.21",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
@@ -41,9 +47,15 @@
     "@angular/cli": "^21.0.4",
     "@angular/compiler-cli": "^21.0.0",
     "@types/express": "^5.0.1",
+    "@types/html2canvas": "^0.5.35",
+    "@types/jspdf": "^1.3.3",
     "@types/node": "^20.17.19",
+    "concurrently": "^9.2.1",
+    "electron": "^40.8.0",
+    "electron-reload": "^2.0.0-alpha.1",
     "jsdom": "^27.1.0",
     "typescript": "~5.9.2",
-    "vitest": "^4.0.8"
+    "vitest": "^4.0.8",
+    "wait-on": "^9.0.4"
   }
 }

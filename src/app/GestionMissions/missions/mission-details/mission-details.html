@@ -1,0 +1,159 @@
+<div class="mission-details-container">
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Chargement des détails de la mission...</p>
+  </div>
+
+  <!-- Mission Details Content -->
+  <div id="mission-details-content" *ngIf="!loading && mission">
+
+    <!-- Header -->
+    <div class="details-header">
+      <div class="header-left">
+        <h1 class="mission-title">{{ mission.title }}</h1>
+      </div>
+
+      <div class="header-right">
+        <button class="btn-pdf" (click)="exportToPDF()">
+          <i class="fas fa-file-pdf"></i> Exporter en PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Mission Info -->
+    <div class="info-card">
+      <h2 class="section-title">
+        <i class="fas fa-info-circle"></i> Informations de la mission
+      </h2>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <label>ID Mission :</label>
+          <span class="info-value">{{ mission.id }}</span>
+        </div>
+
+        <div class="info-item">
+          <label>Titre :</label>
+          <span class="info-value">{{ mission.title }}</span>
+        </div>
+
+        <div class="info-item">
+          <label>Lieu :</label>
+          <span class="info-value">{{ mission.location || 'Non spécifié' }}</span>
+        </div>
+
+        <div class="info-item">
+          <label>Date début :</label>
+          <span class="info-value">{{ mission.start_date | date:'dd/MM/yyyy' }}</span>
+        </div>
+
+        <div class="info-item">
+          <label>Date fin :</label>
+          <span class="info-value">{{ mission.end_date | date:'dd/MM/yyyy' }}</span>
+        </div>
+
+        <div class="info-item">
+          <label>Statut :</label>
+          <span class="badge" [ngClass]="getStatusClass(mission.status)">
+            {{ mission.status }}
+          </span>
+        </div>
+
+        <div class="info-item full-width">
+          <label>Description :</label>
+          <span class="info-value description">{{ mission.description }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Employees -->
+    <div class="employees-card">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="fas fa-users"></i> Employés assignés
+        </h2>
+
+        <button class="btn-assign" (click)="openAssignModal()">
+          <i class="fas fa-plus"></i> Assigner un employé
+        </button>
+      </div>
+
+     <div class="table-wrapper" *ngIf="assignedEmployees.length > 0">
+  <table class="employees-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nom complet</th>
+        <th>Email</th>
+        <th>Téléphone</th>
+        <th>Statut emploi</th>
+        <th>Disponibilité</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let employee of assignedEmployees">
+        <td>{{ employee.id }}</td>
+        <td>{{ employee.first_name }} {{ employee.last_name }}</td>
+        <td>{{ employee.email }}</td>
+        <td>{{ employee.phone || 'Non spécifié' }}</td>
+        <td>{{ employee.employment_status || 'Non spécifié' }}</td>
+        <td>{{ employee.availability_status || 'Non spécifié' }}</td>
+        <td>
+          <button class="btn-remove"
+                  (click)="removeEmployee(employee.id)"
+                  title="Retirer de la mission">
+            <i class="fas fa-user-minus"></i>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+      <!-- Empty -->
+      <div class="no-employees" *ngIf="assignedEmployees.length === 0">
+        <i class="fas fa-user-friends"></i>
+        <p>Aucun employé assigné à cette mission</p>
+
+        <button class="btn-assign-primary" (click)="openAssignModal()">
+          Assigner des employés
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" *ngIf="showAssignModal">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h3>Assigner un employé</h3>
+        <button class="close-btn" (click)="closeAssignModal()">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Sélectionner un employé</label>
+          <select [(ngModel)]="selectedEmployeeId">
+            <option value="" disabled>Sélectionnez un employé</option>
+            <option *ngFor="let employee of availableEmployees"
+                    [value]="employee.id">
+              {{ employee.first_name }} {{ employee.last_name }} - {{ employee.employee_number }}
+            </option>
+          </select>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-cancel" (click)="closeAssignModal()">Annuler</button>
+          <button class="btn-save" [disabled]="!selectedEmployeeId" (click)="assignEmployee()">
+            Assigner
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

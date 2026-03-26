@@ -37,6 +37,13 @@
           }
         }
       }
+    },
+    {
+      "type": "npm",
+      "script": "electron-dev",
+      "problemMatcher": [],
+      "label": "npm: electron-dev",
+      "detail": "concurrently \"ng serve\" \"wait-on http://localhost:4200 && electron .\""
     }
   ]
 }

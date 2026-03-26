@@ -1,0 +1,316 @@
+<div class="employees-container">
+
+ <!-- Section des filtres -->
+<div class="filters-card">
+  <div class="filters-grid">
+    <!-- Première colonne : Bouton Ajouter -->
+    <div class="filter-column">
+      <button class="btn-add-employee" (click)="openEmployeeModal()">
+        <i class="fas fa-plus"></i>
+        Ajouter un employé
+      </button>
+    </div>
+
+    <!-- Deuxième colonne : Recherche -->
+    <div class="filter-column">
+      <div class="filter-group">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Rechercher (nom, email, matricule...)"
+          [value]="searchTerm"
+          (input)="searchTerm = $any($event.target).value; applyFilters()"
+        >
+      </div>
+    </div>
+
+    <!-- Troisième colonne : Filtre par statut -->
+    <div class="filter-column">
+      <div class="filter-group">
+        <select class="filter-select" [value]="statusFilter" (change)="statusFilter = $any($event.target).value; applyFilters()">
+          <option value="">Tous les statuts</option>
+          <option *ngFor="let status of statusOptions" [value]="status">
+            {{ status }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Quatrième colonne : Filtre par département -->
+    <div class="filter-column">
+      <div class="filter-group">
+        <select class="filter-select" [value]="departmentFilter" (change)="departmentFilter = $any($event.target).value; applyFilters()">
+          <option value="">Tous les départements</option>
+          <option *ngFor="let dept of departmentOptions" [value]="dept">
+            {{ dept }}
+          </option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+  <!-- Compteur de résultats -->
+  <div class="results-info">
+    <span>{{ filteredEmployees.length }} employé(s) trouvé(s)</span>
+    <span class="items-per-page">
+      Afficher
+      <select [value]="itemsPerPage" (change)="itemsPerPage = +$any($event.target).value; applyFilters()">
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="20">20</option>
+      </select>
+      par page
+    </span>
+  </div>
+
+  <!-- Tableau des employés -->
+ <div class="table-wrapper">
+  <table class="employees-table">
+    <thead>
+      <tr>
+        <th>Matricule</th>
+        <th>Employé</th>
+        <th>Contact</th>
+        <th>Poste</th>
+        <th>Département</th>
+        <th>Statut</th>
+        <th>Disponibilité</th>
+        <th>Date d'embauche</th>
+        <th>Action</th> <!-- Nouvelle colonne -->
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let employee of paginatedEmployees">
+        <td><strong>{{ employee.employee_number }}</strong></td>
+        <td>{{ employee.first_name }} {{ employee.last_name }}</td>
+        <td>
+          <div>{{ employee.email }}</div>
+          <small>{{ employee.phone }}</small>
+        </td>
+        <td>{{ employee.position }}</td>
+        <td>{{ employee.department }}</td>
+        <td>
+          <span class="badge" [ngClass]="getStatusClass(employee.employment_status)">
+            {{ employee.employment_status }}
+          </span>
+        </td>
+        <td>
+          <span class="badge" [ngClass]="getAvailabilityClass(employee.availability_status)">
+            {{ employee.availability_status }}
+          </span>
+        </td>
+        <td>{{ employee.hire_date | date:'dd/MM/yyyy' }}</td>
+        <td class="action-buttons" style="display: flex;gap: 20px;">
+          <!-- Icône modifier -->
+          <i class="fas fa-edit" title="Modifier" style="cursor: pointer;" (click)="openEditEmployeeModal(employee)"></i>
+          <!-- Icône supprimer -->
+          <i class="fas fa-trash-alt" title="Supprimer" style="cursor: pointer;color: red;"(click)="deleteEmployee(employee.id)"></i>
+        </td>
+
+        <!-- Message si aucun résultat -->
+        <tr *ngIf="filteredEmployees.length === 0">
+          <td colspan="8" class="no-results">
+            Aucun employé trouvé
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" *ngIf="filteredEmployees.length > 0">
+    <div class="pagination-info">
+      Affichage de {{ (currentPage - 1) * itemsPerPage + 1 }} à 
+      {{ min(currentPage * itemsPerPage, filteredEmployees.length) }} 
+      sur {{ filteredEmployees.length }} employés
+    </div>
+    
+    <div class="pagination-controls">
+      <button 
+        class="pagination-btn" 
+        [disabled]="currentPage === 1"
+        (click)="previousPage()"
+      >◀</button>
+      
+      <button 
+        *ngFor="let page of getPages()" 
+        class="pagination-btn" 
+        [class.active]="currentPage === page"
+        (click)="changePage(page)"
+      >{{ page }}</button>
+      
+      <button 
+        class="pagination-btn" 
+        [disabled]="currentPage === totalPages"
+        (click)="nextPage()"
+      >▶</button>
+    </div>
+  </div>
+</div>
+<!-- Modal créer employé -->
+<div class="modal" *ngIf="showEmployeeModal">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <h3>Créer un nouvel employé</h3>
+      <button class="close-btn" (click)="closeEmployeeModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>CIN</label>
+          <input 
+            type="number"
+            [(ngModel)]="newEmployee.employee_number"
+            max="99999999"
+            class="no-spinner"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Prénom</label>
+          <input type="text" [(ngModel)]="newEmployee.first_name">
+        </div>
+
+        <div class="form-group">
+          <label>Nom</label>
+          <input type="text" [(ngModel)]="newEmployee.last_name">
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" [(ngModel)]="newEmployee.email">
+        </div>
+
+        <div class="form-group">
+          <label>Téléphone</label>
+          <input type="text" [(ngModel)]="newEmployee.phone">
+        </div>
+
+        <div class="form-group">
+          <label>Poste</label>
+          <input type="text" [(ngModel)]="newEmployee.position">
+        </div>
+
+        <div class="form-group">
+          <label>Département</label>
+          <input type="text" [(ngModel)]="newEmployee.department">
+        </div>
+
+        <div class="form-group">
+          <label>Date d'embauche</label>
+          <input type="date" [(ngModel)]="newEmployee.hire_date">
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeEmployeeModal()">Annuler</button>
+      <button class="btn-save" (click)="createEmployee()"
+        [disabled]="!newEmployee.first_name || !newEmployee.last_name || !newEmployee.employee_number">
+        Créer
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- Modal modifier employé -->
+<div class="modal" *ngIf="showEditEmployeeModal">
+
+  <div class="modal-content" (click)="$event.stopPropagation()">
+
+    <div class="modal-header" style="background-color: #44A194;">
+      <h3>Modifier l'employé</h3>
+      <button class="close-btn" (click)="closeEditEmployeeModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>CIN</label>
+          <input type="number"
+            [(ngModel)]="selectedEmployee.employee_number"
+            max="99999999"
+            class="no-spinner"
+            style="background-color: rgba(255, 255, 0, 0.082);">
+        </div>
+
+        <div class="form-group">
+          <label>Prénom</label>
+          <input type="text" [(ngModel)]="selectedEmployee.first_name" style="background-color: rgba(255, 255, 0, 0.082);">
+        </div>
+
+        <div class="form-group">
+          <label>Nom</label>
+          <input type="text" [(ngModel)]="selectedEmployee.last_name" style="background-color: rgba(255, 255, 0, 0.082);">
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" [(ngModel)]="selectedEmployee.email" style="background-color: rgba(255, 255, 0, 0.082);">
+        </div>
+
+        <div class="form-group">
+          <label>Téléphone</label>
+          <input type="text" [(ngModel)]="selectedEmployee.phone" style="background-color: rgba(255, 255, 0, 0.082);">
+        </div>
+
+        <div class="form-group">
+          <label>Poste</label>
+          <input type="text" [(ngModel)]="selectedEmployee.position" style="background-color: rgba(255, 255, 0, 0.082);">
+        </div>
+
+        <div class="form-group">
+          <label>Département</label>
+          <input type="text" [(ngModel)]="selectedEmployee.department" style="background-color: rgba(255, 255, 0, 0.082);">
+        </div>
+
+        <div class="form-group">
+          <label>Date d'embauche</label>
+          <input type="date" [(ngModel)]="selectedEmployee.hire_date.split('T')[0]" value="selectedEmployee.hire_date" style="background-color: rgba(255, 255, 0, 0.082);">
+        </div>
+
+        <div class="form-group">
+          <label>Statut</label>
+          <select [(ngModel)]="selectedEmployee.employment_status" (change)="updateAvailability()">
+            <option *ngFor="let s of statusList" [value]="s">
+              {{s}}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Disponibilité</label>
+          <select [(ngModel)]="selectedEmployee.availability_status">
+            <option *ngFor="let a of getAvailabilityOptions()" [value]="a">
+              {{a}}
+            </option>
+          </select>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeEditEmployeeModal()">Annuler</button>
+      <button class="btn-save"
+        style="background-color: #44A194;"
+        (click)="updateEmployee()"
+        [disabled]="!selectedEmployee.first_name || !selectedEmployee.last_name || !selectedEmployee.employee_number || !selectedEmployee.email || !selectedEmployee.phone || !selectedEmployee.position || !selectedEmployee.department  ">
+        Modifier
+      </button>
+    </div>
+
+  </div>
+
+</div>

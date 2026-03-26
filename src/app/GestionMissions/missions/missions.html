@@ -1,0 +1,290 @@
+<div class="missions-container">
+
+  <!-- Section des filtres -->
+  <div class="filters-card">
+    <div class="filters-grid">
+      <!-- Première colonne : Bouton Ajouter -->
+      <div class="filter-column">
+        <button class="btn-add-mission" (click)="openMissionModal()">
+          <i class="fas fa-plus"></i>
+          Ajouter une mission
+        </button>
+      </div>
+
+      <!-- Deuxième colonne : Recherche -->
+      <div class="filter-column">
+        <div class="filter-group">
+          <input
+            type="text"
+            class="search-input"
+            placeholder="Rechercher (titre, description, lieu...)"
+            [value]="searchTerm"
+            (input)="searchTerm = $any($event.target).value; applyFilters()"
+          >
+        </div>
+      </div>
+
+      <!-- Troisième colonne : Filtre par statut -->
+      <div class="filter-column">
+        <div class="filter-group">
+          <select class="filter-select" [value]="statusFilter" (change)="statusFilter = $any($event.target).value; applyFilters()">
+            <option value="">Tous les statuts</option>
+            <option *ngFor="let status of statusOptions" [value]="status">
+              {{ status }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Quatrième colonne : Filtre par lieu -->
+      <div class="filter-column">
+        <div class="filter-group">
+          <select class="filter-select" [value]="locationFilter" (change)="locationFilter = $any($event.target).value; applyFilters()">
+            <option value="">Tous les lieux</option>
+            <option *ngFor="let location of locationOptions" [value]="location">
+              {{ location }}
+            </option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+
+  <!-- Compteur de résultats -->
+  <div class="results-info" *ngIf="filteredMissions.length > 0">
+    <span>{{ filteredMissions.length }} mission(s) trouvée(s)</span>
+    <span class="items-per-page" *ngIf="filteredMissions.length > 0">
+      Afficher
+      <select [value]="itemsPerPage" (change)="itemsPerPage = +$any($event.target).value; applyFilters()">
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="20">20</option>
+      </select>
+      par page
+    </span>
+  </div>
+
+  <!-- Tableau des missions -->
+  <div class="table-wrapper" *ngIf="filteredMissions.length >= 0">
+    <table class="missions-table">
+      <thead>
+        <tr>
+          <th>ID Mission</th>
+          <th>Titre</th>
+          <th>Description</th>
+          <th>Lieu</th>
+          <th>Date début</th>
+          <th>Date fin</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let mission of paginatedMissions">
+          <td><strong>{{ mission.mission_id || mission.id }}</strong></td>
+          <td class="title-cell">{{ mission.title }}</td>
+          <td class="description-cell">{{ mission.description }}</td>
+          <td>{{ mission.location || 'Non spécifié' }}</td>
+          <td>{{ (mission.startDate || mission.start_date) | date:'dd/MM/yyyy' }}</td>
+          <td>{{ (mission.endDate || mission.end_date) | date:'dd/MM/yyyy' }}</td>
+          <td>
+            <span class="badge" [ngClass]="getStatusClass(mission.status)">
+              {{ mission.status }}
+            </span>
+          </td>
+          <td class="action-buttons">
+            <!-- Icône modifier -->
+           <i class="fas fa-edit" title="Modifier" style="cursor: pointer; margin-left: 8px;" (click)="openEditMissionModal(mission)"></i> 
+            <!-- Icône voir détails -->
+            <i class="fas fa-eye" title="Voir détails" style="cursor: pointer; margin-left: 8px;" (click)="viewMissionDetails(mission)"></i>
+          </td>
+        </tr>
+
+        <!-- Message si aucun résultat -->
+        <tr *ngIf="filteredMissions.length === 0">
+          <td colspan="8" class="no-results">
+               Aucune mission trouvée
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" *ngIf="!loading && filteredMissions.length > 0">
+    <div class="pagination-info">
+      Affichage de {{ (currentPage - 1) * itemsPerPage + 1 }} à 
+      {{ min(currentPage * itemsPerPage, filteredMissions.length) }} 
+      sur {{ filteredMissions.length }} missions
+    </div>
+    
+    <div class="pagination-controls">
+      <button 
+        class="pagination-btn" 
+        [disabled]="currentPage === 1"
+        (click)="previousPage()"
+        title="Page précédente"
+      >
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      
+      <button 
+        *ngFor="let page of getPages()" 
+        class="pagination-btn" 
+        [class.active]="currentPage === page"
+        (click)="changePage(page)"
+      >{{ page }}</button>
+      
+      <button 
+        class="pagination-btn" 
+        [disabled]="currentPage === totalPages"
+        (click)="nextPage()"
+        title="Page suivante"
+      >
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Modal créer mission -->
+<div class="modal" *ngIf="showMissionModal">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <h3>Créer une nouvelle mission</h3>
+      <button class="close-btn" (click)="closeMissionModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Titre</label>
+          <input type="text" [(ngModel)]="newMission.title">
+        </div>
+
+        <div class="form-group">
+          <label>Lieu</label>
+          <input type="text" [(ngModel)]="newMission.location">
+        </div>
+
+        <div class="form-group">
+          <label>Date début</label>
+          <input type="date" [(ngModel)]="newMission.start_date">
+        </div>
+
+        <div class="form-group">
+          <label>Date fin</label>
+          <input type="date" [(ngModel)]="newMission.end_date">
+        </div>
+
+        <div class="form-group">
+          <label>Statut</label>
+          <select [(ngModel)]="newMission.status">
+            <option value="Planifiée">Planifiée</option>
+            <option value="En cours">En cours</option>
+            <option value="Terminée">Terminée</option>
+            <option value="Annulée">Annulée</option>
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Description</label>
+          <textarea rows="3" [(ngModel)]="newMission.description"></textarea>
+        </div>
+        <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeMissionModal()">Annuler</button>
+      <button class="btn-save" (click)="createMission()">
+        Créer
+      </button>
+    </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>
+<!-- Modal modifier mission -->
+<div class="modal" *ngIf="showEditMissionModal">
+
+  <div class="modal-content" (click)="$event.stopPropagation()">
+
+    <div class="modal-header" style="background-color: #44A194;">
+      <h3>Modifier la mission</h3>
+      <button class="close-btn" (click)="closeEditMissionModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Titre de la mission</label>
+          <input type="text" 
+            [(ngModel)]="selectedMission.title" 
+            style="background-color: rgba(255, 255, 0, 0.082);">
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea 
+            [(ngModel)]="selectedMission.description" 
+            rows="3"
+            style="background-color: rgba(255, 255, 0, 0.082); width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ddd;">
+          </textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Lieu</label>
+          <input type="text" 
+            [(ngModel)]="selectedMission.location" 
+            style="background-color: rgba(255, 255, 0, 0.082);">
+        </div>
+
+        <div class="form-group">
+          <label>Date de début</label>
+          <input type="date" 
+            [(ngModel)]="selectedMission.start_date.split('T')[0]" 
+            style="background-color: rgba(255, 255, 0, 0.082);">
+        </div>
+
+        <div class="form-group">
+          <label>Date de fin</label>
+          <input type="date" 
+            [(ngModel)]="selectedMission.end_date.split('T')[0]" 
+            style="background-color: rgba(255, 255, 0, 0.082);">
+        </div>
+
+        <div class="form-group">
+          <label>Statut</label>
+          <select [(ngModel)]="selectedMission.status">
+            <option *ngFor="let status of missionStatusList" [value]="status">
+              {{status}}
+            </option>
+          </select>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeEditMissionModal()">Annuler</button>
+      <button class="btn-save"
+        style="background-color: #44A194;"
+        (click)="updateMission()"
+        [disabled]="!selectedMission.title || !selectedMission.description || !selectedMission.location || !selectedMission.start_date || !selectedMission.end_date || !selectedMission.status">
+        Modifier
+      </button>
+    </div>
+
+  </div>
+
+</div>
